@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-M30FJN5PRW"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M30FJN5PRW"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-M30FJN5PRW');
 </script>
- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2781594728991430"
-     crossorigin="anonymous"></script>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FF6B00">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,6 +19,15 @@
 <meta name="apple-mobile-web-app-title" content="VibeJobz">
 <meta name="description" content="South Africa's 100% Free Job & Matric Opportunity Portal.">
 <title>VibeJobz — South Africa Free Opportunities Portal</title>
+<link rel="canonical" href="https://www.vibejobz.co.za/">
+<meta property="og:site_name" content="VibeJobz">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VibeJobz — South Africa Free Opportunities Portal">
+<meta property="og:description" content="South Africa's 100% Free Job & Matric Opportunity Portal.">
+<meta property="og:url" content="https://www.vibejobz.co.za/">
+<meta property="og:image" content="https://www.vibejobz.co.za/vibejobz-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VibeJobz","url":"https://www.vibejobz.co.za/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
@@ -37,6 +45,7 @@
   --accent:       #FF6B00;
   --accent-blue:  #2563eb;
   --green:        #059669;
+  --red:          #dc2626;
   --greenbg:      #DDF3E9;
   --shadow-a:     0 2px 10px rgba(0,0,0,0.04);
   --shadow-e:     0 8px 24px rgba(0,0,0,0.08);
@@ -52,6 +61,7 @@ body.dark {
   --text-1:    #f8fafc;
   --text-2:    #94a3b8;
   --text-3:    #64748b;
+  --red:       #f87171;
   --greenbg:   rgba(5,150,105,0.15);
   --shadow-a:  0 2px 12px rgba(0,0,0,0.3);
   --shadow-e:  0 8px 32px rgba(0,0,0,0.5);
@@ -112,7 +122,7 @@ body.dark .toolbar { background: rgba(17,24,39,0.9); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 .container { max-width: 1160px; margin: 0 auto; padding: 0 clamp(16px,4vw,32px); }
 .section { padding: 60px 0; }
-.section-hero { padding: 80px 0 50px; }
+.section-hero { padding: 40px 0 50px; }
 .card { border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-card); padding: 20px; transition: box-shadow 200ms, transform 200ms; }
 .card:hover { box-shadow: var(--shadow-e); }
 
@@ -229,8 +239,17 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
   .page { padding-bottom: 74px; }
   #toast { bottom: 80px; }
 }
-.hero-photo{max-width:1100px;margin:0 auto;padding:0 16px}
+.hero-photo{max-width:1100px;margin:0 auto;padding:16px 16px 0}
 .hero-photo img{width:100%;height:auto;max-height:420px;object-fit:cover;object-position:center 30%;border-radius:16px;display:block}
+
+/* ─── GUIDES & FOOTER ────────────────────────────────────── */
+.guide-card { display: block; padding: 18px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-card); transition: all 160ms ease; }
+.guide-card:hover { box-shadow: var(--shadow-e); transform: translateY(-2px); border-color: var(--accent); }
+.guide-card strong { display: block; font-family: var(--head); font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.guide-card span { font-size: 12.5px; color: var(--text-2); }
+.site-footer { border-top: 1px solid var(--border); padding: 28px 16px 90px; text-align: center; font-size: 13px; color: var(--text-2); }
+.site-footer a { margin: 0 6px; font-weight: 600; }
+.site-footer a:hover { color: var(--accent); }
 </style>
 <style>
   .wa-float-btn {
@@ -280,14 +299,10 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
       height: 16px;
     }
   }
-  
 </style>
 </head>
 
 <body>
-  <div class="hero-photo">
-  <img src="/vibejobz-hero.jpg" alt="Young South Africans using the VibeJobz website on their phones to find jobs and bursaries" width="1264" height="848" fetchpriority="high">
-  </div>
 <div id="splash">
   <div class="splash-logo"><span>Vibe</span><span class="orange">Jobz</span><span class="za">ZA</span></div>
   <div class="progress"></div>
@@ -335,6 +350,9 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
 </header>
 
 <div class="page active" id="page-home">
+  <div class="hero-photo">
+    <img src="/vibejobz-hero.jpg" alt="Young South Africans using the VibeJobz website on their phones to find jobs and bursaries" width="1264" height="848" fetchpriority="high">
+  </div>
   <section class="section-hero">
     <div class="container" style="text-align:center">
       <div class="eyebrow">🇿🇦 100% Free Youth & Opportunities Portal</div>
@@ -344,7 +362,7 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
       <p style="font-size:16px;color:var(--text-2);max-width:580px;margin:0 auto 28px">
         Free verified job vacancies, study abroad bursaries, matric study materials, and instant university qualification checks.
       </p>
-      
+
       <div class="search-row" style="max-width:540px;margin:0 auto 36px">
         <i data-lucide="search" class="icon" style="color:var(--text-3)"></i>
         <input type="text" placeholder="Search job title, company or keyword…" id="hero-search">
@@ -389,6 +407,24 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
         <button class="province-btn" onclick="filterProvince('Free State')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Free State</button>
         <button class="province-btn" onclick="filterProvince('Eastern Cape')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Eastern Cape</button>
         <button class="province-btn" onclick="filterProvince('Northern Cape')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Northern Cape</button>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section">
+    <div class="container">
+      <div class="eyebrow">Free Guides</div>
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.03em;margin-bottom:8px">APS Scores & Planning Your Future</h2>
+      <p style="color:var(--text-2);margin-bottom:24px">Practical, plain-English advice for South African matrics.</p>
+      <div class="grid-3">
+        <a class="guide-card" href="/articles/how-to-calculate-your-aps-score/"><strong>How to Calculate Your APS Score</strong><span>Step-by-step guide with the 1–7 points table and a worked example.</span></a>
+        <a class="guide-card" href="/articles/what-is-a-good-aps-score-in-south-africa/"><strong>What Is a Good APS Score?</strong><span>Typical ranges for degrees, diplomas and higher certificates.</span></a>
+        <a class="guide-card" href="/articles/how-to-improve-your-aps-score/"><strong>How to Improve Your APS Score</strong><span>8 practical tips for Grade 11 and 12 learners.</span></a>
+        <a class="guide-card" href="/articles/matric-pass-requirements-bachelor-diploma-higher-certificate/"><strong>Matric Pass Requirements</strong><span>Bachelor, Diploma and Higher Certificate explained.</span></a>
+        <a class="guide-card" href="/articles/plan-your-future-after-matric-with-vibejobz/"><strong>Plan Your Future After Matric</strong><span>Study, funding, learnerships and jobs: a step-by-step plan.</span></a>
+        <a class="guide-card" href="/articles/"><strong>All Guides →</strong><span>Browse every VibeJobz guide in one place.</span></a>
       </div>
     </div>
   </section>
@@ -488,7 +524,7 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
         <h2 style="font-size:20px; font-weight:800; margin-bottom:4px; display:flex; align-items:center; gap:8px;">
           <i data-lucide="calculator" class="icon" style="color:var(--accent)"></i> Advanced APS Calculator
         </h2>
-        <p class="calc-hint">Calculate your score, see how universities count it, and find out what degrees you qualify for.</p>
+        <p class="calc-hint">Calculate your score, see how universities count it, and find out what degrees you qualify for. <a href="/articles/how-to-calculate-your-aps-score/" style="color:var(--accent);font-weight:600">How APS works →</a></p>
       </div>
 
       <div class="calc-layout">
@@ -521,12 +557,12 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
         <div>
           <section class="calc-panel" aria-live="polite">
             <div id="calc-notice"></div>
-            
+
             <div class="calc-row">
               <label class="calc-lbl" for="method">Counting Method (Institution Rules)</label>
               <select id="method" class="input"></select>
             </div>
-            
+
             <div class="calc-score">
               <span class="num" id="calc-total">0</span>
               <span class="of" id="calc-of">of 42 points</span>
@@ -600,7 +636,7 @@ table.calc-m tr.sel td { font-weight: 700; color: var(--accent); }
 
 <div class="page" id="page-tracker">
   <div class="container" style="padding-top:24px;padding-bottom:60px;max-width:680px">
-    
+
     <div style="background:var(--bg-card);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:16px;padding:24px 20px;text-align:center;margin-bottom:20px;">
       <div style="font-size:42px;margin-bottom:8px">⏰</div>
       <h2 style="margin:0 0 6px 0;font-size:20px;font-weight:700;color:var(--text-1)">Closing Soon Watchlist</h2>
@@ -660,17 +696,17 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 3. SAFE DEMO DATA INIT
   try { DEMO_JOBS.forEach(j => savedJobsMap.set(String(j.id), j)); } catch(e) {}
-  
+
   // 4. DATA FETCHING
   try { fetchJobs(1, false); } catch(e) {}
   try { fetchCourses(); } catch(e) {}
   try { fetchMatricResources(); } catch(e) {}
-  
+
   // 5. URGENT TRACKER INIT
   if(document.getElementById('page-tracker')) {
     fetchClosingSoon();
   }
-  
+
   // 6. SAFE CALCULATOR INIT
   if(document.querySelector("#calc-inputs")){
     document.querySelectorAll("[data-stream]").forEach(x=>x.setAttribute("aria-pressed", x.dataset.stream===apsState.stream));
@@ -719,7 +755,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// ── Supabase Init ──
+// ── Supabase Init (single client, shared by the whole page) ──
 const SUPABASE_URL  = 'https://rcnfuxykvnvrzxmfdrdz.supabase.co'
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjbmZ1eHlrdm52cnp4bWZkcmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMDYwODYsImV4cCI6MjA5Njc4MjA4Nn0.RRJ9DJ2ruiTuL7VzFiwvKwtrrlJF2qlhStF2NpSSqNw'
 
@@ -752,7 +788,7 @@ function nav(page) {
 
   window.scrollTo(0,0)
   if (typeof lucide !== 'undefined') lucide.createIcons()
-  
+
   if (page === 'jobs' && currentJobs.length === 0) fetchJobs(1, false)
   if (page === 'courses' && allCourses.length === 0) fetchCourses()
   if (page === 'tracker') fetchClosingSoon()
@@ -778,6 +814,17 @@ function shareDirect(title, url) {
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
 }
 
+// Share registry: keeps titles/URLs out of inline onclick strings so apostrophes (e.g. "Children's") can't break buttons
+const shareRegistry = []
+function regShare(title, url) {
+  shareRegistry.push({ title: String(title || ''), url: String(url || '') })
+  return shareRegistry.length - 1
+}
+function shareReg(i) {
+  const s = shareRegistry[i]
+  if (s) shareDirect(s.title, s.url)
+}
+
 // ── Jobs Fetching (LocalStorage Saves) ──
 const DEMO_JOBS = [
   { id:'1', emoji:'💼', title:'Junior Software Developer', company:'Discovery Health', province:'Gauteng', job_type:'Full-time', salary:'R28,000 - R38,000', category:'tech', remote:true, description:'Junior developer to join the digital applications team.', url:'https://www.discovery.co.za/' },
@@ -799,6 +846,7 @@ let jobsHasMore = true
 
 async function fetchJobs(page = 1, append = false) {
   const listEl = document.getElementById('job-list')
+  const moreBtn = document.getElementById('load-more-btn')
   if (!append) listEl.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-3)">Loading fresh jobs…</div>'
 
   try {
@@ -817,7 +865,19 @@ async function fetchJobs(page = 1, append = false) {
     if (cat) query = query.eq('category', cat)
 
     const { data, error, count } = await query
-    if (error || !data || data.length === 0) throw new Error("Fallback")
+    if (error) throw error
+
+    if (!data || data.length === 0) {
+      // A real search with no matches: say so instead of showing demo jobs
+      if (q || prov || type || cat) {
+        jobsHasMore = false
+        if (!append) currentJobs = []
+        renderJobs(currentJobs)
+        if (moreBtn) moreBtn.style.display = 'none'
+        return
+      }
+      throw new Error('No jobs in database yet')
+    }
 
     jobsHasMore = page < Math.ceil((count || 0) / limit)
     jobsPage = page
@@ -825,14 +885,20 @@ async function fetchJobs(page = 1, append = false) {
     currentJobs = append ? currentJobs.concat(formatted) : formatted
     currentJobs.forEach(j => savedJobsMap.set(String(j.id), j))
     renderJobs(currentJobs)
+    if (moreBtn) moreBtn.style.display = jobsHasMore ? 'inline-flex' : 'none'
     document.getElementById('stat-jobs').textContent = count || currentJobs.length
   } catch (e) {
     jobsHasMore = false
     currentJobs = DEMO_JOBS
     currentJobs.forEach(j => savedJobsMap.set(String(j.id), j))
     renderJobs(currentJobs)
+    if (moreBtn) moreBtn.style.display = 'none'
     document.getElementById('stat-jobs').textContent = '50+'
   }
+}
+
+function loadMoreJobs() {
+  if (jobsHasMore) fetchJobs(jobsPage + 1, true)
 }
 
 function normaliseJob(j) {
@@ -844,23 +910,23 @@ function renderJobs(jobs) {
   if (!jobs.length) { list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-3)">No jobs found matching your criteria.</div>'; return }
   list.innerHTML = jobs.map(j => `
     <div class="job-card">
-      <div class="job-logo" style="cursor:pointer" onclick="openJob('${j.id}')">${j.emoji}</div>
+      <div class="job-logo" style="cursor:pointer" onclick="openJob('${escapeHtml(j.id)}')">${j.emoji}</div>
       <div style="flex:1;min-width:0">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-          <div style="cursor:pointer" onclick="openJob('${j.id}')">
+          <div style="cursor:pointer" onclick="openJob('${escapeHtml(j.id)}')">
             <div class="job-title">${escapeHtml(j.title)}</div>
             <div class="job-company">${escapeHtml(j.company)}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px">
-            <button class="action-btn" onclick="shareDirect('${escapeHtml(j.title)} at ${escapeHtml(j.company)}', '${escapeHtml(j.url)}')" title="Share to WhatsApp">
+            <button class="action-btn" onclick="shareReg(${regShare(j.title + ' at ' + j.company, j.url)})" title="Share to WhatsApp">
               <i data-lucide="share-2" class="icon-sm"></i>
             </button>
-            <button class="action-btn ${savedJobIds.has(String(j.id)) ? 'active' : ''}" onclick="toggleSave('${j.id}', this)" title="Save job">
+            <button class="action-btn ${savedJobIds.has(String(j.id)) ? 'active' : ''}" onclick="toggleSave('${escapeHtml(j.id)}', this)" title="Save job">
               <i data-lucide="bookmark" class="icon-sm"></i>
             </button>
           </div>
         </div>
-        <div class="job-meta" style="cursor:pointer" onclick="openJob('${j.id}')">
+        <div class="job-meta" style="cursor:pointer" onclick="openJob('${escapeHtml(j.id)}')">
           <span class="badge badge-gray"><i data-lucide="map-pin" class="icon-sm"></i> ${escapeHtml(j.province)}</span>
           <span class="badge badge-gray">${escapeHtml(j.job_type)}</span>
           ${j.remote ? '<span class="badge badge-blue">Remote</span>' : ''}
@@ -895,7 +961,7 @@ function openJob(id) {
       <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener" class="btn btn-primary" style="flex:1">
         Apply <i data-lucide="external-link" class="icon-sm"></i>
       </a>
-      <button class="btn btn-ghost" onclick="shareDirect('${escapeHtml(j.title)} at ${escapeHtml(j.company)}', '${escapeHtml(j.url)}')">
+      <button class="btn btn-ghost" onclick="shareReg(${regShare(j.title + ' at ' + j.company, j.url)})">
         <i data-lucide="share-2" class="icon"></i>
       </button>
     </div>
@@ -907,12 +973,12 @@ function openJob(id) {
 function toggleSave(id, btn) {
   const sid = String(id)
   const willSave = !savedJobIds.has(sid)
-  if (willSave) { 
+  if (willSave) {
     savedJobIds.add(sid)
-    if (btn) btn.classList.add('active') 
-  } else { 
+    if (btn) btn.classList.add('active')
+  } else {
     savedJobIds.delete(sid)
-    if (btn) btn.classList.remove('active') 
+    if (btn) btn.classList.remove('active')
   }
   localStorage.setItem('vj_saved_jobs', JSON.stringify(Array.from(savedJobIds)))
   showToast(willSave ? 'Job saved to device' : 'Job removed')
@@ -973,7 +1039,7 @@ function renderCourses() {
         <a href="${escapeHtml(c.application_link || c.url || '#')}" target="_blank" rel="noopener" class="btn btn-green btn-sm" style="flex:1">
           Apply Now <i data-lucide="external-link" class="icon-sm"></i>
         </a>
-        <button class="action-btn" onclick="shareDirect('${escapeHtml(c.title)}', '${escapeHtml(c.application_link || c.url || '#')}')">
+        <button class="action-btn" onclick="shareReg(${regShare(c.title, c.application_link || c.url || '#')})">
           <i data-lucide="share-2" class="icon-sm"></i>
         </button>
       </div>
@@ -1010,7 +1076,7 @@ async function fetchMatricResources() {
             <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="flex:1">
               View Details <i data-lucide="external-link" class="icon-sm"></i>
             </a>
-            <button class="action-btn" onclick="shareDirect('${escapeHtml(item.title)}', '${escapeHtml(item.link)}')">
+            <button class="action-btn" onclick="shareReg(${regShare(item.title, item.link)})">
               <i data-lucide="share-2" class="icon-sm"></i>
             </button>
           </div>
@@ -1047,7 +1113,7 @@ async function fetchClosingSoon() {
     renderUrgentItems();
   } catch (err) {
     console.error("Error fetching closing soon:", err);
-    urgentItems = []; 
+    urgentItems = [];
     renderUrgentItems();
   }
 }
@@ -1085,7 +1151,7 @@ function renderUrgentItems() {
       <div class="card" style="border-left:5px solid ${borderColor};display:flex;align-items:center;justify-content:space-between;padding:16px;">
         <div style="flex:1;min-width:0;padding-right:12px;">
           <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:${borderColor};margin-bottom:4px;">
-            ${item.type || 'Opportunity'}
+            ${escapeHtml(item.type || 'Opportunity')}
           </div>
           <h4 style="margin:0 0 4px 0;font-size:15px;font-weight:600;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title)}</h4>
           <p style="margin:0;font-size:13px;color:var(--text-2);">
@@ -1194,10 +1260,10 @@ function apsSubjectName(slot){
 
 function apsBuildInputs(){
   if(!document.querySelector("#calc-inputs")) return;
-  
+
   const mathOpts = ["MATH","MLIT"].concat(apsState.stream==="technical" ? ["TMATH"] : []);
   if(!mathOpts.includes(apsState.math)) apsState.math="MATH";
-  
+
   const html = APS_SLOTS.map(slot => {
     let left;
     if(slot==="MAT"){
@@ -1213,8 +1279,15 @@ function apsBuildInputs(){
       <div class="calc-pair">${left}<input id="m-${slot}" class="input calc-mark" data-slot="${slot}" type="number" inputmode="numeric" min="0" max="100" placeholder="%" value="${apsState.marks[slot]}"></div>
       <small class="calc-err" id="e-${slot}" hidden>Enter a whole mark from 0 to 100.</small>${note}</div>`;
   }).join("");
-  $$("#calc-inputs").innerHTML = html;   apsRefreshElectives(); }  function apsRefreshElectives(){   const list = apsElectivesFor(apsState.stream);   ["E1","E2","E3"].forEach(slot => {     if(apsState.subj[slot] && !list.includes(apsState.subj[slot])) apsState.subj[slot]="";     const el = $$
-("#n-"+slot); if(!el) return;
+  $$("#calc-inputs").innerHTML = html;
+  apsRefreshElectives();
+}
+
+function apsRefreshElectives(){
+  const list = apsElectivesFor(apsState.stream);
+  ["E1","E2","E3"].forEach(slot => {
+    if(apsState.subj[slot] && !list.includes(apsState.subj[slot])) apsState.subj[slot]="";
+    const el = $$("#n-"+slot); if(!el) return;
     const taken = ["E1","E2","E3"].filter(s=>s!==slot).map(s=>apsState.subj[s]);
     el.innerHTML = `<option value="">Choose subject</option>` + list.map(k=>
       `<option value="${k}"${apsState.subj[slot]===k?" selected":""}${taken.includes(k)?" disabled":""}>${APS_NAMES[k]}${taken.includes(k)?" (already chosen)":""}</option>`).join("");
@@ -1283,7 +1356,7 @@ function apsRenderPips(p, dim){
 function apsUpdateAndRender() {
   apsSave();
   if(!document.querySelector("#calc-notice")) return;
-  
+
   const entries = apsBuildEntries(null, 0);
   const key = apsState.method;
   const res = apsComputeMethod(entries, key);
@@ -1293,10 +1366,10 @@ function apsUpdateAndRender() {
   let notice = `<div style="padding:10px; background:var(--bg-canvas); border-radius:8px; margin-bottom:12px; font-size:13px; color:var(--text-2);">Disclaimer: Thresholds are illustrative. Check specific institution rules.</div>`;
   if(entered===0) notice += `<div style="padding:10px; background:rgba(255,107,0,0.1); color:var(--accent); border-radius:8px; margin-bottom:12px; font-size:13px; font-weight:600;">Enter your marks to see your score.</div>`;
   else if(!res.complete) notice += `<div style="padding:10px; background:rgba(255,107,0,0.1); color:var(--accent); border-radius:8px; margin-bottom:12px; font-size:13px; font-weight:600;">Some marks are missing, score is partial.</div>`;
-  
+
   $$("#calc-notice").innerHTML = notice;
-  $$("#calc-total").textContent = apsFmt(res.total);   $$
-("#calc-of").textContent = `of ${M.need*7} points`;
+  $$("#calc-total").textContent = apsFmt(res.total);
+  $$("#calc-of").textContent = `of ${M.need*7} points`;
   $$("#calc-mark-note").textContent = `Based on your ${APS_MARKTYPES[apsState.markType].toLowerCase()}.`;
 
   const withAll = entries.filter(e=>e.mark!==null);
@@ -1326,12 +1399,12 @@ function apsRenderWhatIf(entries, res){
     sel.dataset.sig = sig;
   }
   const d = apsState.delta;
-  $$("#wiVal").textContent = (d>0?"+":"")+d+"\%";   const out = $$
-("#wiOut");
+  $$("#wiVal").textContent = (d>0?"+":"")+d+"%";
+  const out = $$("#wiOut");
   const base = entries.find(e => e.slot===apsState.wiSlot);
   if(!base || base.mark===null){ out.textContent = "Enter a mark for this subject first."; return; }
   if(d===0){ out.textContent = "Move the slider to see the effect."; return; }
-  
+
   const e2 = apsBuildEntries(apsState.wiSlot, d);
   const r2 = apsComputeMethod(e2, apsState.method);
   const newMark = e2.find(e => e.slot===apsState.wiSlot).mark;
@@ -1355,79 +1428,16 @@ function apsRenderProgrammes(entries, res){
 }
 </script>
 
-  const supabaseUrl = 'https://rcnfuxykvnvrzxmfdrdz.supabase.co';
-  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjbmZ1eHlrdm52cnp4bWZkcmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMDYwODYsImV4cCI6MjA5Njc4MjA4Nn0.RRJ9DJ2ruiTuL7VzFiwvKwtrrlJF2qlhStF2NpSSqNw'; 
-  const sb = window.supabase.createClient(supabaseUrl, supabaseKey);
-  let liveJobs = []; // Stores the data for the WhatsApp button
-
-  // 2. Fetch live data from your database
-  async function fetchClosingSoon() {
-    const listDiv = document.getElementById('urgent-list');
-    listDiv.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-3);">Loading live deadlines...</div>';
-
-    // Pull the latest learnerships
-    const { data: jobs, error } = await supabase
-      .from('jobs')
-      .select('title, url, closing_date')
-      .order('closing_date', { ascending: true })
-      .limit(5);
-
-    if (error) {
-      console.error(error);
-      listDiv.innerHTML = '<div style="text-align:center;padding:20px;color:red;">Failed to load live data.</div>';
-      return;
-    }
-
-    if (!jobs || jobs.length === 0) {
-      listDiv.innerHTML = '<div style="text-align:center;padding:20px;">No urgent deadlines found.</div>';
-      return;
-    }
-
-    liveJobs = jobs; // Save data for WhatsApp sharing
-    listDiv.innerHTML = ''; // Clear loading text
-
-    // 3. Build the live HTML cards
-    jobs.forEach(job => {
-      const card = document.createElement('div');
-      card.style = "background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:left;margin-bottom:12px;";
-      card.innerHTML = `
-        <div style="font-weight:700;font-size:16px;margin-bottom:4px;color:var(--text-1)">${job.title}</div>
-        <div style="font-size:13px;color:#FF6B00;margin-bottom:12px;font-weight:bold;">🚨 Closing: ${job.closing_date}</div>
-        <a href="${job.url}" target="_blank" style="display:inline-block;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;">Apply Now</a>
-      `;
-      listDiv.appendChild(card);
-    });
-  }
-
-  // 4. Update the WhatsApp function to use real links
-  window.sendUrgentWhatsAppReminder = function() {
-    if (liveJobs.length === 0) {
-      alert("Please wait for the live deadlines to load.");
-      return;
-    }
-
-    let message = "🚨 *URGENT LEARNERSHIPS CLOSING SOON* 🚨\n\nDon't miss these deadlines! Apply here:\n\n";
-
-    liveJobs.forEach(job => {
-      message += `📌 *${job.title}*\nCloses: ${job.closing_date}\nLink: ${job.url}\n\n`;
-    });
-
-    message += "Find more opportunities on VibeJobz! 🎓";
-
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-  };
-
-  // 5. Automatically load the jobs when the app opens
-  window.onload = fetchClosingSoon;
-</script>
 <a href="https://whatsapp.com/channel/0029Vb98B887DAX3QUlfiJ1v" target="_blank" rel="noopener noreferrer" class="wa-float-btn">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="wa-icon">
     <path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
   </svg>
   <span>Join our WhatsApp Channel</span>
 </a>
-  <footer>
+
+<footer class="site-footer">
+  <a href="/jobs/">All Jobs</a> |
+  <a href="/articles/">Guides</a> |
   <a href="/about.html">About</a> |
   <a href="/contact.html">Contact</a> |
   <a href="/privacy-policy.html">Privacy Policy</a> |
@@ -1435,3 +1445,5 @@ function apsRenderProgrammes(entries, res){
 </footer>
 </body>
 </html>
+
+
