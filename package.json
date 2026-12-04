@@ -1,0 +1,25 @@
+{
+  "name": "www.vibejobz.co.za",
+  "version": "1.0.0",
+  "description": "**VibeJobz** (`vibejobz.co.za`) is a full-stack web platform and automated data pipeline built to help South African youth and matriculants discover verified job vacancies, learnerships, bursaries, and university programmes.",
+  "main": "scraper.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Deo09/www.vibejobz.co.za.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Deo09/www.vibejobz.co.za/issues"
+  },
+  "homepage": "https://github.com/Deo09/www.vibejobz.co.za#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "axios": "^1.22.0",
+    "cheerio": "^1.2.0"
+  }
+}
