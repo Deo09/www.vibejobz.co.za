@@ -1,0 +1,10 @@
+{
+  "name": "www.vibejobz.co.za",
+  "version": "1.0.0",
+  "main": "scraper.js",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "axios": "^1.7.7",
+    "cheerio": "^1.0.0"
+  }
+}
