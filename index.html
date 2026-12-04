@@ -1360,8 +1360,7 @@ function apsRenderProgrammes(entries, res){
   // 1. Initialize Supabase (Using your public URL and public Anon key)
   const supabaseUrl = 'https://rcnfuxykvnvrzxmfdrdz.supabase.co';
   const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjbmZ1eHlrdm52cnp4bWZkcmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMDYwODYsImV4cCI6MjA5Njc4MjA4Nn0.RRJ9DJ2ruiTuL7VzFiwvKwtrrlJF2qlhStF2NpSSqNw'; 
-  const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
-
+  const sb = window.supabase.createClient(supabaseUrl, supabaseKey);
   let liveJobs = []; // Stores the data for the WhatsApp button
 
   // 2. Fetch live data from your database
