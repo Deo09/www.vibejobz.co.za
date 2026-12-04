@@ -1354,11 +1354,7 @@ function apsRenderProgrammes(entries, res){
      ${r.issues.length ? `<ul>${r.issues.map(i=>`<li>${i}</li>`).join("")}</ul>` : `<div class="calc-hint" style="color:var(--green); font-weight:700; margin-top:8px;">✓ You meet the APS and subject requirements.</div>`}</div>`).join("");
 }
 </script>
-<!-- Connect to Supabase CDN -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
-  // 1. Initialize Supabase (Using your public URL and public Anon key)
   const supabaseUrl = 'https://rcnfuxykvnvrzxmfdrdz.supabase.co';
   const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjbmZ1eHlrdm52cnp4bWZkcmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMDYwODYsImV4cCI6MjA5Njc4MjA4Nn0.RRJ9DJ2ruiTuL7VzFiwvKwtrrlJF2qlhStF2NpSSqNw'; 
   const sb = window.supabase.createClient(supabaseUrl, supabaseKey);
