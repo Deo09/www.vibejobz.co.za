@@ -1444,6 +1444,90 @@ function apsRenderProgrammes(entries, res){
   <a href="/privacy-policy.html">Privacy Policy</a> |
   <a href="/terms.html">Terms</a>
 </footer>
+ <!-- ===== VibeJobz: reliable job loading =====
+     Paste this whole block into your root index.html, on the line just BEFORE </body>.
+     It replaces the old job loader. Everything else stays as it is. -->
+<script>
+const VJ_CACHE_KEY = 'vj_jobs_cache_v1';
+let vjReq = 0, vjSearchTimer = null;
+const vjWait = ms => new Promise(r => setTimeout(r, ms));
+
+function vjReadCache() {
+  try { return JSON.parse(localStorage.getItem(VJ_CACHE_KEY) || 'null'); } catch (e) { return null; }
+}
+function vjWriteCache(jobs) {
+  try { localStorage.setItem(VJ_CACHE_KEY, JSON.stringify({ t: Date.now(), jobs: jobs.slice(0, 15) })); } catch (e) {}
+}
+
+async function fetchJobs(page = 1, append = false) {
+  const my = ++vjReq;                       // newest request wins
+  const listEl = document.getElementById('job-list');
+  const moreBtn = document.getElementById('load-more-btn');
+  if (!append) listEl.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-3)">Loading fresh jobs…</div>';
+
+  const q = document.getElementById('job-search')?.value?.trim() || '';
+  const prov = document.getElementById('province-filter')?.value || '';
+  const type = document.getElementById('type-filter')?.value || '';
+  const cat = currentCat === 'all' ? '' : currentCat;
+  const hasFilter = !!(q || prov || type || cat);
+  const limit = 15, from = (page - 1) * limit, to = from + limit - 1;
+
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {       // try up to 3 times before giving up
+    try {
+      let query = sb.from('jobs').select('*', { count: 'estimated' }).range(from, to).order('created_at', { ascending: false });
+      if (q) query = query.or(`title.ilike.%${q}%,company.ilike.%${q}%,description.ilike.%${q}%`);
+      if (prov) query = query.eq('province', prov);
+      if (type) query = query.eq('job_type', type);
+      if (cat) query = query.eq('category', cat);
+
+      const { data, error, count } = await query;
+      if (my !== vjReq) return;                         // a newer search replaced this one
+      if (error) throw error;
+
+      const rows = data || [];
+      jobsHasMore = rows.length === limit;
+      jobsPage = page;
+      const formatted = rows.map(normaliseJob);
+      currentJobs = append ? currentJobs.concat(formatted) : formatted;
+      currentJobs.forEach(j => savedJobsMap.set(String(j.id), j));
+      renderJobs(currentJobs);
+      if (moreBtn) moreBtn.style.display = jobsHasMore ? 'inline-flex' : 'none';
+      const stat = document.getElementById('stat-jobs');
+      if (stat && !hasFilter && count > 0) stat.textContent = count;
+      if (!hasFilter && page === 1 && formatted.length) vjWriteCache(formatted);
+      return;
+    } catch (e) {
+      lastErr = e;
+      await vjWait(600 * (attempt + 1));
+      if (my !== vjReq) return;
+    }
+  }
+
+  // Every attempt failed: never show made-up jobs.
+  console.error('Jobs failed to load:', lastErr);
+  jobsHasMore = false;
+  if (moreBtn) moreBtn.style.display = 'none';
+  const cached = (!append && !hasFilter) ? vjReadCache() : null;
+  if (cached && cached.jobs && cached.jobs.length) {
+    currentJobs = cached.jobs;
+    currentJobs.forEach(j => savedJobsMap.set(String(j.id), j));
+    renderJobs(currentJobs);
+    listEl.insertAdjacentHTML('afterbegin', '<div style="text-align:center;padding:10px;font-size:13px;color:var(--text-2)">Showing your last saved jobs. <button class="btn btn-ghost btn-sm" onclick="fetchJobs(1,false)">Refresh</button></div>');
+  } else if (!append) {
+    currentJobs = [];
+    listEl.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-2)">We couldn’t load jobs just now.<br><br><button class="btn btn-primary btn-sm" onclick="fetchJobs(1,false)">Try again</button></div>';
+  }
+}
+
+function loadMoreJobs() { if (jobsHasMore) fetchJobs(jobsPage + 1, true); }
+
+// Wait a moment after typing so each keystroke doesn't fire its own request
+function filterJobs() {
+  clearTimeout(vjSearchTimer);
+  vjSearchTimer = setTimeout(() => fetchJobs(1, false), 350);
+}
+</script>
 </body>
 </html>
 
