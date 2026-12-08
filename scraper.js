@@ -3,317 +3,335 @@ const axios = require('axios');
 const cheerio = require('cheerio');
 const { createClient } = require('@supabase/supabase-js');
 
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '';
+const SITE_HOST = 'www.vibejobz.co.za';
+const SITE_ORIGIN = `https://${SITE_HOST}`;
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
   console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_KEY in environment variables.');
   process.exit(1);
 }
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
 const HTTP_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'Accept-Language': 'en-US,en;q=0.9'
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'en-ZA,en;q=0.9'
 };
 
-// Covers Learnerships, Internships, Bursaries & Workplace-Based Learning (WBL) / Skills Development
 const TARGETS = [
-  { url: 'https://www.graduates24.com/learnerships', defaultType: 'learnership' },
-  { url: 'https://www.graduates24.com/internshipprogrammes', defaultType: 'internship' },
-  { url: 'https://www.graduates24.com/internships', defaultType: 'internship' },
-  { url: 'https://www.graduates24.com/bursaries', defaultType: 'bursary' },
-  { url: 'https://www.graduates24.com/youth-opportunities', defaultType: 'wbl_skills' }
+  {
+    url: 'https://www.graduates24.com/learnerships',
+    defaultCategory: 'Learnership',
+    defaultWblCategory: 'Learnership'
+  },
+  {
+    url: 'https://www.graduates24.com/internshipprogrammes',
+    defaultCategory: 'Internship',
+    defaultWblCategory: 'Graduate / Internship Programme'
+  },
+  {
+    url: 'https://www.graduates24.com/bursaries',
+    defaultCategory: 'Bursary',
+    defaultWblCategory: 'Bursary / Study Funding'
+  },
+  {
+    url: 'https://www.graduates24.com/youth-opportunities',
+    defaultCategory: 'WBL / Skills Programme',
+    defaultWblCategory: 'Workplace-Based Learning (WBL)'
+  }
 ];
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * Classifies opportunity into: bursary, learnership, internship, or wbl_skills
- */
-function classifyWBLCategory(title, bodyText, defaultType) {
-  const combined = `${title} ${bodyText}`.toLowerCase();
-
-  if (/\b(bursar(y|ies)|scholarship|nsfas|funding)\b/i.test(combined)) {
-    return 'bursary';
-  }
-  if (/\b(learnership|apprenticeship|artisan|nqf\s*level)\b/i.test(combined)) {
-    return 'learnership';
-  }
-  if (/\b(workplace[- ]based learning|wbl|skills development|skills programme|work integrated learning|wil\b|yes4youth|yes programme|seta)\b/i.test(combined)) {
-    return 'wbl_skills';
-  }
-  if (/\b(internship|graduate programme|in-service training|young professional)\b/i.test(combined)) {
-    return 'internship';
-  }
-  return defaultType;
+function cleanText(str = '') {
+  return str.replace(/\s+/g, ' ').trim();
 }
 
-/**
- * Extracts South African Rand stipend figures (e.g., R4,500 | R5 639,75 | R8174.80)
- */
-function extractStipend(text) {
-  const cleanText = text.replace(/\s+/g, ' ');
-  const stipendContext = cleanText.match(/(?:stipend|allowance|monthly|remuneration|salary|earn)[^.]{0,60}?(R\s?\d{1,3}(?:[\s,]\d{3})*(?:[.,]\d{2})?)/i)
-    || cleanText.match(/(R\s?\d{1,3}(?:[\s,]\d{3})*(?:[.,]\d{2})?)\s*(?:per month|\/pm|monthly|stipend|allowance)/i);
+function parseClosingDate(rawText = '') {
+  const match = rawText.match(/Closes:\s*(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/i);
+  if (!match) return null;
 
-  if (stipendContext && stipendContext[1]) {
-    return stipendContext[1].replace(/\s+/g, '');
-  }
-  if (/\b(stipend|monthly allowance|paid learnership|paid internship)\b/i.test(cleanText)) {
-    return 'Stipend Provided';
-  }
-  return null;
+  const parsed = new Date(match[1]);
+  if (Number.isNaN(parsed.getTime())) return null;
+
+  return parsed.toISOString().split('T')[0];
 }
 
-/**
- * Unwraps aggregator redirect URLs and filters out social/share links
- */
-function cleanDirectUrl(rawHref) {
+function extractLocation($, $card) {
+  const mapEl = $card.find('.g24-card-meta .fa-map-marker').parent();
+  if (mapEl.length) {
+    return cleanText(mapEl.text());
+  }
+  const metaText = cleanText($card.find('.g24-card-meta').text());
+  const locMatch = metaText.match(/Posted:\s*\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}\s+(.+?)\s+Closes:/i);
+  return locMatch ? cleanText(locMatch[1]) : 'South Africa';
+}
+
+function inferCompany(title, detailCompany = '') {
+  if (detailCompany && detailCompany.length > 1) return detailCompany;
+  const colonSplit = title.split(':')[0];
+  if (colonSplit && colonSplit.length > 1 && colonSplit.length < 60 && colonSplit !== title) {
+    return cleanText(colonSplit);
+  }
+  return 'Various / Partner Employer';
+}
+
+function inferStipend(text = '') {
+  const randMatch = text.match(/R\s?\d[\d\s,.]*(?:\s*(?:p\/?m|per\s*month|monthly|stipend|p\.a\.|annually))?/i);
+  if (randMatch) return cleanText(randMatch[0]);
+  if (/unpaid|no\s*stipend/i.test(text)) return 'Not specified / Unpaid';
+  return 'Market-related / Stipend details on application';
+}
+
+function classifyWbl(title, text, fallbackWbl) {
+  const combined = `${title} ${text}`.toLowerCase();
+  if (combined.includes('yes4youth') || /\byes\b/.test(combined)) return 'YES Programme (Youth Employment Service)';
+  if (combined.includes('learnership')) return 'Learnership';
+  if (combined.includes('internship') || combined.includes('graduate programme')) return 'Graduate / Internship Programme';
+  if (combined.includes('bursary') || combined.includes('scholarship')) return 'Bursary / Study Funding';
+  if (combined.includes('apprenticeship') || combined.includes('artisan')) return 'Apprenticeship / Artisan WBL';
+  if (combined.includes('wil') || combined.includes('work integrated')) return 'Work Integrated Learning (WIL)';
+  return fallbackWbl;
+}
+
+function unwrapApplyUrl(rawHref = '', pageUrl = '') {
   if (!rawHref) return null;
-  let href = rawHref.trim();
-
-  if (!href.startsWith('http://') && !href.startsWith('https://')) {
-    return null;
-  }
-
   try {
-    const parsed = new URL(href);
-    const host = parsed.hostname.toLowerCase();
-
-    // Unwrap common redirect query parameters (?url=, ?redirect=, ?target=, ?to=)
-    for (const param of ['url', 'redirect', 'target', 'to', 'dest', 'link']) {
-      const redirected = parsed.searchParams.get(param);
-      if (redirected && redirected.startsWith('http')) {
-        href = redirected;
-        break;
-      }
+    const resolved = new URL(rawHref, pageUrl);
+    const wrapped = resolved.searchParams.get('url') || resolved.searchParams.get('redirect') || resolved.searchParams.get('to');
+    if (wrapped) {
+      return decodeURIComponent(wrapped);
     }
-
-    const finalHost = new URL(href).hostname.toLowerCase();
-
-    // Ignore internal Graduates24 links and social share buttons
-    const blockedDomains = [
-      'graduates24.com',
-      'facebook.com',
-      'twitter.com',
-      'x.com',
-      'whatsapp.com',
-      'wa.me',
-      'linkedin.com',
-      'instagram.com',
-      't.me',
-      'youtube.com',
-      'google.com/url'
-    ];
-
-    if (blockedDomains.some((domain) => finalHost.includes(domain))) {
-      return null;
+    if (!resolved.hostname.includes('graduates24.com')) {
+      return resolved.toString();
     }
-
-    return href;
+    return resolved.toString();
   } catch {
     return null;
   }
 }
 
-/**
- * Visits the detail page to extract Company, Stipend, WBL Category, and Direct Employer/SETA Apply Link
- */
-async function fetchOpportunityDetails(listing) {
+async function fetchOpportunityDetails(detailUrl, title, fallbackWbl) {
   try {
-    const { data } = await axios.get(listing.url, { headers: HTTP_HEADERS, timeout: 15000 });
+    const { data } = await axios.get(detailUrl, {
+      headers: HTTP_HEADERS,
+      timeout: 15000
+    });
     const $ = cheerio.load(data);
 
-    // Remove nav, header, footer, and sidebars so we only parse main content
-    $('nav, header, footer, script, style, .sidebar').remove();
+    const bodyText = cleanText($('main, article, .g24-job-details, .container, body').first().text());
 
-    const mainText = $('main, article, .entry-content, .job-description, body').first().text() || '';
-
-    // 1. Extract Company Name (from "Company: Title" or Job Summary table)
-    let company = null;
-    if (listing.title.includes(':')) {
-      const prefix = listing.title.split(':')[0].trim();
-      if (prefix.length >= 2 && prefix.length <= 65) {
-        company = prefix;
-      }
-    }
-
-    if (!company) {
-      $('li, tr, p, div').each((_, el) => {
-        const line = $(el).text().replace(/\s+/g, ' ').trim();
-        const match = line.match(/^Company\s*:?\s*(.+)$/i);
-        if (match && match[1] && match[1].length < 70 && !company) {
-          company = match[1].trim();
-        }
-      });
-    }
-
-    // 2. Extract Stipend & WBL Classification
-    const stipend = extractStipend(mainText);
-    const wblCategory = classifyWBLCategory(listing.title, mainText, listing.type);
-
-    // 3. Extract Direct Application URL (prioritizing Apply buttons, then external employer/SETA links)
-    let directApplyUrl = null;
-
-    // Priority A: Explicit "Apply" buttons/links pointing externally
-    $('a').each((_, el) => {
-      if (directApplyUrl) return;
-      const anchor = $(el);
-      const linkText = anchor.text().trim().toLowerCase();
-      const cleaned = cleanDirectUrl(anchor.attr('href'));
-
-      if (cleaned && /\b(apply|application|portal|website|click here|official|register|submit)\b/i.test(linkText)) {
-        directApplyUrl = cleaned;
+    let detailCompany = '';
+    $('dt, th, strong, span, p, div, li').each((_, el) => {
+      if (detailCompany) return;
+      const txt = cleanText($(el).text());
+      const m = txt.match(/^(?:Company|Employer|Host\s*Company|Organisation|Organization)\s*:\s*(.+)$/i);
+      if (m && m[1].length > 1 && m[1].length < 100) {
+        detailCompany = cleanText(m[1]);
       }
     });
 
-    // Priority B: Any valid external employer/SETA/gov link inside the main article body
-    if (!directApplyUrl) {
-      $('main a, article a, .entry-content a, p a, li a').each((_, el) => {
-        if (directApplyUrl) return;
-        const cleaned = cleanDirectUrl($(el).attr('href'));
-        if (cleaned) {
-          directApplyUrl = cleaned;
+    let directApplyUrl = detailUrl;
+    $('a[href]').each((_, a) => {
+      const href = $(a).attr('href') || '';
+      const anchorText = cleanText($(a).text()).toLowerCase();
+      if (
+        /apply|external|application|portal/i.test(anchorText) &&
+        href &&
+        !href.startsWith('#') &&
+        !href.startsWith('mailto:') &&
+        !href.includes('javascript:')
+      ) {
+        const candidate = unwrapApplyUrl(href, detailUrl);
+        if (candidate && !candidate.includes('graduates24.com')) {
+          directApplyUrl = candidate;
+          return false;
         }
-      });
-    }
+      }
+    });
 
     return {
-      ...listing,
-      type: wblCategory,
-      job_type: wblCategory,
-      wbl_category: wblCategory,
-      company: company || 'South African Employer / SETA',
-      stipend,
-      direct_apply_url: directApplyUrl || listing.url
+      company: inferCompany(title, detailCompany),
+      stipend: inferStipend(bodyText),
+      wbl_category: classifyWbl(title, bodyText, fallbackWbl),
+      direct_apply_url: directApplyUrl
     };
   } catch (err) {
-    console.warn(`Detail fetch skipped for ${listing.url}: ${err.message}`);
     return {
-      ...listing,
-      wbl_category: listing.type,
-      company: listing.title.includes(':') ? listing.title.split(':')[0].trim() : 'South African Employer / SETA',
-      stipend: null,
-      direct_apply_url: listing.url
+      company: inferCompany(title, ''),
+      stipend: 'Market-related / Stipend details on application',
+      wbl_category: classifyWbl(title, title, fallbackWbl),
+      direct_apply_url: detailUrl
     };
   }
 }
 
-async function scrapeOpportunities() {
-  console.log('Starting live WBL scraper (Learnerships, Internships, Bursaries & Skills Development)...');
-  const now = new Date();
-  const nowIso = now.toISOString();
-
-  try {
-    // 1. Auto-delete expired records from Supabase first
-    console.log('Cleaning up expired listings...');
-    const { error: deleteError } = await supabase
-      .from('jobs')
-      .delete()
-      .lt('closing_date', nowIso);
-
-    if (deleteError) {
-      console.error('Warning - could not delete expired jobs:', deleteError.message);
-    } else {
-      console.log('Expired listings removed.');
-    }
-
-    // 2. Collect active listing cards across all WBL categories
-    const uniqueJobsMap = new Map();
-
-    for (const target of TARGETS) {
-      console.log(`Scanning ${target.defaultType} feed: ${target.url}...`);
-      try {
-        const { data } = await axios.get(target.url, { headers: HTTP_HEADERS, timeout: 15000 });
-        const $ = cheerio.load(data);
-
-        $('div, article, li').each((_, element) => {
-          const el = $(element);
-          const textContent = el.text() || '';
-
-          if (!textContent.includes('Posted:') || !textContent.includes('Closes:') || textContent.length > 1200) {
-            return;
-          }
-
-          const hasChildCard = el.find('div, article, li').toArray().some((child) => {
-            const childText = $(child).text() || '';
-            return childText.includes('Posted:') && childText.includes('Closes:');
-          });
-          if (hasChildCard) return;
-
-          const linkEl = el.find('h2 a, h3 a, h4 a, a[href*="graduates24.com/"]').first();
-          const fallbackLink = linkEl.length ? linkEl : el.find('a').first();
-          let url = fallbackLink.attr('href');
-
-          const titleEl = el.find('h2, h3, h4, strong').first();
-          const title = (titleEl.text() || fallbackLink.text()).trim();
-
-          if (
-            !title ||
-            !url ||
-            url === '#' ||
-            /\/(learnerships|internships|internshipprogrammes|bursaries|youth-opportunities)\/?$/i.test(url)
-          ) {
-            return;
-          }
-
-          if (url.startsWith('/')) {
-            url = 'https://www.graduates24.com' + url;
-          }
-
-          const dateMatch = textContent.match(/Closes:\s*(\d{1,2}\s+[a-zA-Z]{3,9}\s+\d{4})/i);
-          if (!dateMatch) return;
-
-          const parsedDate = new Date(`${dateMatch[1]} 23:59:59`);
-          if (isNaN(parsedDate.getTime()) || parsedDate < now) return;
-
-          if (!uniqueJobsMap.has(url)) {
-            const initialType = classifyWBLCategory(title, textContent, target.defaultType);
-            uniqueJobsMap.set(url, {
-              title,
-              url,
-              type: initialType,
-              job_type: initialType,
-              closing_date: parsedDate.toISOString(),
-              source: 'graduates24'
-            });
-          }
-        });
-      } catch (feedErr) {
-        console.warn(`Feed warning (${target.url}): ${feedErr.message}`);
-      }
-    }
-
-    const rawListings = Array.from(uniqueJobsMap.values());
-    console.log(`Found ${rawListings.length} active listings. Fetching company, stipend & direct apply links...`);
-
-    // 3. Enrich each listing with Company, Stipend, WBL category & Direct Apply URL
-    const enrichedJobs = [];
-    for (const listing of rawListings) {
-      const enriched = await fetchOpportunityDetails(listing);
-      enrichedJobs.push(enriched);
-      await sleep(400); // Polite delay between detail requests
-    }
-
-    // 4. Push fresh, active listings to Supabase
-    if (enrichedJobs.length > 0) {
-      console.log('Sample enriched record:', enrichedJobs[0]);
-      const { data: upsertedData, error } = await supabase
-        .from('jobs')
-        .upsert(enrichedJobs, { onConflict: 'url' })
-        .select();
-
-      if (error) throw error;
-      console.log(`Successfully synced ${upsertedData?.length ?? enrichedJobs.length} WBL rows to Supabase.`);
-    } else {
-      console.log('No active opportunities matched the parser.');
-    }
-  } catch (error) {
-    console.error('Scraper failed:', error.response ? `HTTP ${error.response.status} - ${error.message}` : error.message);
-    process.exit(1);
+async function cleanupExpired() {
+  console.log('Cleaning up expired listings...');
+  const today = new Date().toISOString().split('T')[0];
+  const { error } = await supabase.from('jobs').delete().lt('closing_date', today);
+  if (error) {
+    console.warn('Expired cleanup warning:', error.message);
+  } else {
+    console.log('Expired listings removed.');
   }
 }
 
-scrapeOpportunities();
+async function scrapeFeed(target) {
+  console.log(`Scraping ${target.defaultCategory}s from ${target.url}...`);
+  let html = '';
+  try {
+    const res = await axios.get(target.url, {
+      headers: HTTP_HEADERS,
+      timeout: 20000
+    });
+    html = res.data;
+  } catch (err) {
+    console.warn(`Failed to fetch ${target.url}: ${err.message}`);
+    return [];
+  }
+
+  const $ = cheerio.load(html);
+  const today = new Date().toISOString().split('T')[0];
+  const items = [];
+
+  $('.g24-job-card').each((_, cardEl) => {
+    const $card = $(cardEl);
+
+    const rawHref =
+      $card.find('a.g24-card-link').attr('href') ||
+      $card.find('a[href]').first().attr('href') ||
+      '';
+    if (!rawHref) return;
+
+    const sourceUrl = new URL(rawHref, target.url).toString();
+
+    const $titleClone = $card.find('.g24-card-title, h2, h3').first().clone();
+    $titleClone.find('.g24-badge-new, .badge, span.label').remove();
+    const title = cleanText($titleClone.text());
+    if (!title) return;
+
+    const metaText = cleanText($card.find('.g24-card-meta').text());
+    const closingDate = parseClosingDate(metaText);
+    if (closingDate && closingDate < today) return;
+
+    const location = extractLocation($, $card);
+    const summary = cleanText($card.find('.g24-card-body p').first().text());
+
+    items.push({
+      title,
+      source_url: sourceUrl,
+      location,
+      closing_date: closingDate,
+      summary,
+      category: target.defaultCategory,
+      wbl_category: target.defaultWblCategory
+    });
+  });
+
+  return items;
+}
+
+async function pingIndexNow(urls) {
+  if (!INDEXNOW_KEY || !urls.length) {
+    console.log('IndexNow skipped (INDEXNOW_KEY not set or no URLs to submit).');
+    return;
+  }
+
+  const batchSize = 100;
+  for (let i = 0; i < urls.length; i += batchSize) {
+    const batch = urls.slice(i, i + batchSize);
+    const batchNum = Math.floor(i / batchSize) + 1;
+    try {
+      const res = await axios.post(
+        'https://api.indexnow.org/indexnow',
+        {
+          host: SITE_HOST,
+          key: INDEXNOW_KEY,
+          keyLocation: `${SITE_ORIGIN}/${INDEXNOW_KEY}.txt`,
+          urlList: batch
+        },
+        {
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          timeout: 15000
+        }
+      );
+      console.log(`IndexNow batch ${batchNum} (${batch.length} URLs) -> HTTP ${res.status}`);
+    } catch (err) {
+      const status = err.response ? err.response.status : err.message;
+      console.warn(`IndexNow batch ${batchNum} warning -> ${status}`);
+    }
+  }
+}
+
+async function run() {
+  console.log('Starting live scraper for South African WBL, learnerships & internships...');
+  await cleanupExpired();
+
+  const seenUrls = new Set();
+  const rawListings = [];
+
+  for (const target of TARGETS) {
+    const found = await scrapeFeed(target);
+    for (const item of found) {
+      if (!seenUrls.has(item.source_url)) {
+        seenUrls.add(item.source_url);
+        rawListings.push(item);
+      }
+    }
+  }
+
+  if (!rawListings.length) {
+    console.log('No active opportunities matched the parser. Check if Graduates24 changed its HTML or blocked the request.');
+    return;
+  }
+
+  console.log(`Found ${rawListings.length} unique active listings. Enriching details...`);
+
+  const enrichedRows = [];
+  for (const item of rawListings) {
+    const details = await fetchOpportunityDetails(item.source_url, item.title, item.wbl_category);
+    enrichedRows.push({
+      title: item.title,
+      company: details.company,
+      location: item.location,
+      closing_date: item.closing_date,
+      category: item.category,
+      wbl_category: details.wbl_category,
+      stipend: details.stipend,
+      source_url: item.source_url,
+      direct_apply_url: details.direct_apply_url,
+      description: item.summary || `${item.title} in ${item.location} (${details.wbl_category}).`,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  const { error: upsertError } = await supabase
+    .from('jobs')
+    .upsert(enrichedRows, { onConflict: 'source_url' });
+
+  if (upsertError) {
+    console.error('Supabase upsert failed:', upsertError.message);
+    process.exit(1);
+  }
+
+  console.log(`Successfully upserted ${enrichedRows.length} opportunities into Supabase.`);
+
+  await pingIndexNow([
+    `${SITE_ORIGIN}/`,
+    `${SITE_ORIGIN}/aps-calculator`,
+    `${SITE_ORIGIN}/articles/what-is-a-good-aps-score-in-south-africa`,
+    `${SITE_ORIGIN}/articles/matric-pass-requirements-bachelor-diploma-higher-certificate`,
+    `${SITE_ORIGIN}/articles/plan-your-future-after-matric-with-vibejobz`
+  ]);
+}
+
+run().catch((err) => {
+  console.error('Fatal scraper error:', err);
+  process.exit(1);
+});
 
     
